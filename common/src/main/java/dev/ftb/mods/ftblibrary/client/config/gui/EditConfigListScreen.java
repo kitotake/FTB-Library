@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.config.gui;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
@@ -62,8 +63,8 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
         int maxH = (int) (getWindow().getGuiScaledHeight() * .8f);
         int maxW = (int) (getWindow().getGuiScaledWidth() * .9f);
 
-        setHeight(Mth.clamp(localValues.size() * 12 + getTopPanelHeight() + bottomPanel.height, 176, maxH));
-        setWidth(Mth.clamp(widestElement + 20, 176, maxW));
+        setHeight(ClampUtil.clamp(localValues.size() * 12 + getTopPanelHeight() + bottomPanel.height, 176, maxH));
+        setWidth(ClampUtil.clamp(widestElement + 20, 176, maxW));
         return true;
     }
 
@@ -99,8 +100,7 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
     @Override
     protected void doCancel() {
         if (changed) {
-            openConfirmationModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel)
-                    .withButtonIcons(Icons.BIN, Icons.UNDO);
+            openYesNo(Component.translatable("ftblibrary.unsaved_changes"), Component.empty(), this::reallyCancel);
         } else {
             reallyCancel();
         }

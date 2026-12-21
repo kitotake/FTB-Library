@@ -3,6 +3,9 @@ package dev.ftb.mods.ftblibrary.client.icon.webp;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.icon.webp.WebPAnimation;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -102,10 +105,10 @@ public final class WebPCache {
                     return null;
                 }
                 try {
-                    WebPTexture tex = new WebPTexture(anim.getWidth(), anim.getHeight());
-                    tex.uploadFrame(anim.decodeFirstFrame());
+                    int[] firstFrame = anim.decodeFirstFrame();
                     firstFrameId = id;
-                    Minecraft.getInstance().getTextureManager().register(id, tex);
+                    Minecraft.getInstance().getTextureManager().registerProvider(id,
+                            new FirstFrameProvider(anim.getWidth(), anim.getHeight(), firstFrame));
                 } catch (Exception e) {
                     FTBLibrary.LOGGER.warn("Failed to decode WebP image {}: {}", id, e.toString());
                     failed = true;
@@ -114,6 +117,62 @@ public final class WebPCache {
                 }
             }
             return firstFrameId;
+        }
+    }
+
+    private static final class FirstFrameProvider implements TextureProvider<FirstFrameResources, TextureResources> {
+        private final int width;
+        private final int height;
+        private final int[] argb;
+
+        private FirstFrameProvider(int width, int height, int[] argb) {
+            this.width = width;
+            this.height = height;
+            this.argb = argb;
+        }
+
+        @Override
+        public FirstFrameResources prepareState(net.minecraft.server.packs.resources.ResourceManager manager, Identifier id) {
+            return createResources();
+        }
+
+        @Override
+        public FirstFrameResources missingState() {
+            return createResources();
+        }
+
+        private FirstFrameResources createResources() {
+            NativeImage image = new NativeImage(width, height, false);
+            for (int y = 0; y < height; y++) {
+                int row = y * width;
+                for (int x = 0; x < width; x++) {
+                    int pixel = argb[row + x];
+                    image.setPixelABGR(x, y, (pixel & 0xFF00FF00) | ((pixel >> 16) & 0xFF) | ((pixel & 0xFF) << 16));
+                }
+            }
+            return new FirstFrameResources(image);
+        }
+
+        @Override
+        public TextureResources createTexture(FirstFrameResources resources, Identifier id) {
+            return TextureResources.from2dImage(() -> id.toString(), resources.image);
+        }
+
+        @Override
+        public void dumpContents(Identifier id, java.nio.file.Path path, TextureResources handle) {
+            handle.dumpContents(id, path);
+        }
+
+        @Override
+        public void releaseTexture(TextureResources handle) {
+            handle.close();
+        }
+    }
+
+    private record FirstFrameResources(NativeImage image) implements TextureProvider.IntermediaryResources {
+        @Override
+        public void close() {
+            image.close();
         }
     }
 }

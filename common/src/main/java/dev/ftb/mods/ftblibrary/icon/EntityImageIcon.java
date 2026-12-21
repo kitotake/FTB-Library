@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.ftb.mods.ftblibrary.client.icon.EntityImageIconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.tuple.Pair;
@@ -110,8 +109,7 @@ public class EntityImageIcon extends Icon<EntityImageIcon> {
     }
 
     private Icon<?> createIcon(Identifier texture, @Nullable Slice slice, EntityIconLoader.@Nullable WidthHeight defaultImageSize) {
-        try (SimpleTexture tex = new SimpleTexture(texture)) {
-            TextureContents load = tex.loadContents(Minecraft.getInstance().getResourceManager());
+        try (TextureContents load = TextureContents.load(Minecraft.getInstance().getResourceManager(), texture)) {
             ImageIcon imageIcon = new ImageIcon(texture);
             if (slice != null) {
                 int textureWidth = load.image().getWidth();

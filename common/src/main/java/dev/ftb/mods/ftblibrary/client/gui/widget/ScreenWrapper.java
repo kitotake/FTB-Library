@@ -105,8 +105,10 @@ public class ScreenWrapper extends Screen implements IScreenWrapper {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        wrappedGui.updateGui(mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = (int) graphics.mouseX();
+        int mouseY = (int) graphics.mouseY();
+        wrappedGui.updateGui(mouseX, mouseY, (float) graphics.partialTicks());
         var x = wrappedGui.getX();
         var y = wrappedGui.getY();
         var w = wrappedGui.width;
@@ -115,7 +117,6 @@ public class ScreenWrapper extends Screen implements IScreenWrapper {
 
         wrappedGui.draw(graphics, theme, x, y, w, h);
         wrappedGui.drawForeground(graphics, theme, x, y, w, h);
-        wrappedGui.drawModalPanels(graphics, theme);
         wrappedGui.addMouseOverText(tooltipList);
 
         graphics.pose().pushMatrix();
@@ -137,9 +138,9 @@ public class ScreenWrapper extends Screen implements IScreenWrapper {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor matrixStack, int x, int y, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor matrixStack) {
         if (wrappedGui.drawDefaultBackground(matrixStack)) {
-            super.extractBackground(matrixStack, x, y, partialTicks);
+            super.extractBackground(matrixStack);
         }
     }
 

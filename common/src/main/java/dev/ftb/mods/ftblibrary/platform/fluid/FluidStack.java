@@ -128,7 +128,7 @@ public class FluidStack implements DataComponentHolder, TypedInstance<Fluid> {
     }
 
     public Component name() {
-        Item bucket = this.fluid().getBucket();
+        Item bucket = BuiltInRegistries.ITEM.getValue(this.fluid().getBucket());
         return bucket.getName(new ItemStack(bucket));
     }
 
@@ -169,7 +169,7 @@ public class FluidStack implements DataComponentHolder, TypedInstance<Fluid> {
     }
 
     public boolean isEmpty() {
-        return this == EMPTY || fluid.value().isSame(Fluids.EMPTY) || amount <= 0;
+        return this == EMPTY || fluid.value() == Fluids.EMPTY || amount <= 0;
     }
 
     public FluidStack copy() {

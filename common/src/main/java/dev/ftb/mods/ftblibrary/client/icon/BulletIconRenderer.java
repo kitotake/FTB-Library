@@ -1,14 +1,13 @@
 package dev.ftb.mods.ftblibrary.client.icon;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ftb.mods.ftblibrary.icon.BulletIcon;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.MutableColor4I;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
@@ -38,7 +37,7 @@ public enum BulletIconRenderer implements IconRenderer<BulletIcon> {
 
         boolean inverse = icon.isInverse();
         graphics.guiRenderState.addGuiElement(new ArbitraryVertexRenderState(
-                RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
                 TextureSetup.noTexture(),
                 graphics.pose(),
                 x, y, w, h,
@@ -54,7 +53,7 @@ public enum BulletIconRenderer implements IconRenderer<BulletIcon> {
     }
 
     public record ArbitraryVertexRenderState(
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             TextureSetup textureSetup,
             Matrix3x2f pose,
             List<Vertex> vertices,
@@ -65,7 +64,7 @@ public enum BulletIconRenderer implements IconRenderer<BulletIcon> {
             @Nullable ScreenRectangle scissorArea,
             @Nullable ScreenRectangle bounds
     ) implements GuiElementRenderState {
-        public ArbitraryVertexRenderState(RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, int x, int y, int width, int height, List<Vertex> vertices, @Nullable ScreenRectangle screenRectangle) {
+        public ArbitraryVertexRenderState(GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, int x, int y, int width, int height, List<Vertex> vertices, @Nullable ScreenRectangle screenRectangle) {
             this(pipeline, textureSetup, pose, vertices, x, y, width, height, screenRectangle, getBounds(x, y, width, height, pose, screenRectangle));
         }
 

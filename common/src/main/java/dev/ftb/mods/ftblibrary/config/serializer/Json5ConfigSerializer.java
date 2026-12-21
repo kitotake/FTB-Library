@@ -43,27 +43,23 @@ public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSer
     }
 
     @Override
-    public List<BaseValue<?>> getConfigSection(String key, List<BaseValue<?>> defVal, boolean topLevel, boolean networkSource) {
+    public List<BaseValue<?>> getConfigSection(String key, List<BaseValue<?>> defVal, boolean topLevel) {
         if (topLevel) {
-            return readFromJson(configJson, defVal, networkSource);
+            return readFromJson(configJson, defVal);
         } else if (configJson.has(key)) {
-            return readFromJson(configJson.getAsJson5Object(key), defVal, networkSource);
+            return readFromJson(configJson.getAsJson5Object(key), defVal);
         } else {
             return List.of();
         }
     }
 
-    private List<BaseValue<?>> readFromJson(Json5Object json, List<BaseValue<?>> defVal, boolean networkSource) {
+    private List<BaseValue<?>> readFromJson(Json5Object json, List<BaseValue<?>> defVal) {
         Json5ConfigSerializer serializer = new Json5ConfigSerializer(json);
 
         List<BaseValue<?>> res = new ArrayList<>();
         for (var value : defVal) {
             if (json.has(value.getKey())) {
-                if (networkSource) {
-                    value.readUntrusted(serializer);
-                } else {
-                    value.read(serializer);
-                }
+                value.read(serializer);
             }
             res.add(value);
         }

@@ -35,12 +35,13 @@ public class MenuScreenWrapper<T extends AbstractContainerMenu> extends Abstract
 
     @Override
     public void init() {
-        super.init();
+        // 26.4 : super.init() cree les widgets de slots, la taille doit etre connue avant
         wrappedGui.initGui();
-        leftPos = wrappedGui.getX();
-        topPos = wrappedGui.getY();
         imageWidth = wrappedGui.width;
         imageHeight = wrappedGui.height;
+        super.init();
+        leftPos = wrappedGui.getX();
+        topPos = wrappedGui.getY();
     }
 
     @Override
@@ -50,7 +51,7 @@ public class MenuScreenWrapper<T extends AbstractContainerMenu> extends Abstract
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean flag) {
-        wrappedGui.updateMouseOver((int) event.x(), (int) event.x());
+        wrappedGui.updateMouseOver((int) event.x(), (int) event.y());
 
         if (event.button() == MouseButton.BACK.id) {
             wrappedGui.onBack();
@@ -106,10 +107,10 @@ public class MenuScreenWrapper<T extends AbstractContainerMenu> extends Abstract
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mx, int my, float f) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         var theme = wrappedGui.getTheme();
         if (wrappedGui.drawDefaultBackground(graphics)) {
-            super.extractBackground(graphics, mx, my, f);
+            super.extractBackground(graphics);
         }
         wrappedGui.draw(graphics, theme, leftPos, topPos, imageWidth, imageHeight);
 
@@ -121,13 +122,14 @@ public class MenuScreenWrapper<T extends AbstractContainerMenu> extends Abstract
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        int mouseX = (int) graphics.mouseX();
+        int mouseY = (int) graphics.mouseY();
         graphics.pose().pushMatrix();
         graphics.pose().translate(-leftPos, -topPos);
 
         var theme = wrappedGui.getTheme();
         wrappedGui.drawForeground(graphics, theme, leftPos, topPos, imageWidth, imageHeight);
-        wrappedGui.drawModalPanels(graphics, theme);
 
         wrappedGui.addMouseOverText(tooltipList);
 
@@ -152,10 +154,10 @@ public class MenuScreenWrapper<T extends AbstractContainerMenu> extends Abstract
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        extractBackground(graphics, mouseX, mouseY, partialTicks);
-        wrappedGui.updateGui(mouseX, mouseY, partialTicks);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        extractBackground(graphics);
+        wrappedGui.updateGui((int) graphics.mouseX(), (int) graphics.mouseY(), (float) graphics.partialTicks());
+        super.extractRenderState(graphics);
     }
 
     @Override

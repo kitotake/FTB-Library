@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
@@ -18,7 +19,7 @@ public class IntValue extends NumberValue<Integer> {
 
     @Override
     public void set(Integer value) {
-        super.set(Mth.clamp(value, Objects.requireNonNullElse(minValue, Integer.MIN_VALUE), Objects.requireNonNullElse(maxValue, Integer.MAX_VALUE)));
+        super.set(ClampUtil.clamp(value, Objects.requireNonNullElse(minValue, Integer.MIN_VALUE), Objects.requireNonNullElse(maxValue, Integer.MAX_VALUE)));
     }
 
     @Override

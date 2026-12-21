@@ -9,11 +9,12 @@ public class MouseButton {
             array[i] = new MouseButton(i);
         }
     });
-    public static final MouseButton LEFT = get(0);
-    public static final MouseButton RIGHT = get(1);
+    // Numeros SDL (26.3+) : 1 gauche, 2 milieu, 3 droit, 4 precedent, 5 suivant
+    public static final MouseButton LEFT = get(1);
+    public static final MouseButton RIGHT = get(3);
     public static final MouseButton MIDDLE = get(2);
-    public static final MouseButton BACK = get(3);
-    public static final MouseButton NEXT = get(4);
+    public static final MouseButton BACK = get(4);
+    public static final MouseButton NEXT = get(5);
 
     public final int id;
 

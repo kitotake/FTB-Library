@@ -1,6 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-import com.google.common.primitives.Ints;
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableColor;
@@ -12,13 +12,14 @@ import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.config.FTBLibraryClientConfig;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import net.minecraft.ChatFormatting;
+import com.google.common.primitives.Ints;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.scores.TeamColor;
 
 import java.util.*;
 import java.util.regex.Pattern;
@@ -87,11 +88,11 @@ public class ColorSelectorPanel extends ModalPanel {
 
     private static void setupPalettes(Map<String,List<Integer>> presetMap) {
         presetMap.put("chat", Util.make(new ArrayList<>(), l -> {
-            Arrays.stream(ChatFormatting.values()).filter(ChatFormatting::isColor).map(ChatFormatting::getColor).forEach(e -> l.add(e | 0xFF000000));
+            Arrays.stream(TeamColor.values()).map(TeamColor::rgb).forEach(e -> l.add(e | 0xFF000000));
         }));
 
         presetMap.put("dye", Util.make(new ArrayList<>(), l -> {
-            Arrays.stream(DyeColor.values()).map(DyeColor::getTextColor).forEach(e -> l.add(e | 0xFF000000));
+            Arrays.stream(DyeColor.values()).map(ColorSelectorPanel::signTextColor).forEach(e -> l.add(e | 0xFF000000));
         }));
 
         presetMap.put("nord", List.of(
@@ -120,11 +121,6 @@ public class ColorSelectorPanel extends ModalPanel {
 
     public void setAllowAlphaEdit(boolean allowAlphaEdit) {
         this.allowAlphaEdit = allowAlphaEdit;
-    }
-
-    @Override
-    public boolean clickingOutsideDismisses() {
-        return false;
     }
 
     @Override
@@ -252,7 +248,7 @@ public class ColorSelectorPanel extends ModalPanel {
 
         private void adjustToMouseY() {
             int yVal = getHeight() - 1 - (getMouseY() - getY());
-            float newB = Mth.clamp(yVal / ((float) height - 1), 0f, 1f);
+            float newB = ClampUtil.clamp(yVal / ((float) height - 1), 0f, 1f);
 
             hsb[2] = newB;
             setColor(Color4I.rgb(Color4I.HSBtoRGB(hsb[0], hsb[1], hsb[2])).withAlpha(config.getValue().alphai()));
@@ -379,7 +375,7 @@ public class ColorSelectorPanel extends ModalPanel {
 
         private void adjustToMouseX() {
             int xVal = getWidth() - 1 - (getMouseX() - getX());
-            int newA = 255 - Mth.clamp(xVal * 255 / getWidth(), 0, 255);
+            int newA = 255 - ClampUtil.clamp(xVal * 255 / getWidth(), 0, 255);
 
             setColor(Color4I.rgb(Color4I.HSBtoRGB(hsb[0], hsb[1], hsb[2])).withAlpha(newA));
         }
@@ -463,5 +459,16 @@ public class ColorSelectorPanel extends ModalPanel {
                 updateHSB(col);
             }
         }
+    }
+
+    // DyeColor.getTextColor() a disparu en 26.4 : memes valeurs, recopiees
+    private static int signTextColor(DyeColor color) {
+        return switch (color) {
+            case WHITE -> 0xFFFFFF; case ORANGE -> 0xFF681F; case MAGENTA -> 0xFF00FF; case LIGHT_BLUE -> 0x9AC0CD;
+            case YELLOW -> 0xFFFF00; case LIME -> 0xBFFF00; case PINK -> 0xFF69B4; case GRAY -> 0x808080;
+            case LIGHT_GRAY -> 0xD3D3D3; case CYAN -> 0x00FFFF; case PURPLE -> 0xA020F0; case BLUE -> 0x0000FF;
+            case BROWN -> 0x8B4513; case GREEN -> 0x00FF00; case RED -> 0xFF0000; case BLACK -> 0x000000;
+            default -> 0xFFFFFF;
+        };
     }
 }

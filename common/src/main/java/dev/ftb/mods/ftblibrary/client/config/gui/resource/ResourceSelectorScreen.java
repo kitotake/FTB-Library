@@ -1,8 +1,5 @@
 package dev.ftb.mods.ftblibrary.client.config.gui.resource;
 
-import com.google.common.base.Stopwatch;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.datafixers.util.Pair;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableResource;
@@ -24,12 +21,14 @@ import dev.ftb.mods.ftblibrary.icon.ItemIcon;
 import dev.ftb.mods.ftblibrary.nbtedit.NBTEditorScreen;
 import dev.ftb.mods.ftblibrary.util.SearchTerms;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
+import com.google.common.base.Stopwatch;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
@@ -41,7 +40,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
 public abstract class ResourceSelectorScreen<T> extends AbstractThreePanelScreen<ResourceSelectorScreen<T>.StacksPanel> {
@@ -63,8 +61,6 @@ public abstract class ResourceSelectorScreen<T> extends AbstractThreePanelScreen
     private final SearchModeButton searchModeButton;
     private final NBTButton nbtButton;
     public long update = Long.MAX_VALUE;
-    // searches in flight; the first search of a large resource list can take a while, so we show a loading message
-    private final AtomicInteger pendingSearches = new AtomicInteger();
     private SelectableResource<T> selectedStack = SelectableResource.empty(emptyResource());
     private int refreshTimer = 0;
     private int nRows = ITEM_ROWS;
@@ -113,7 +109,7 @@ public abstract class ResourceSelectorScreen<T> extends AbstractThreePanelScreen
     @Override
     public boolean onInit() {
         setWidth(19 + 18 * nCols);
-        setHeight(Math.min(getWindow().getGuiScaledHeight() * 19 / 20, 108 + 18 * nRows));
+        setHeight(108 + 18 * nRows);
         return true;
     }
 
@@ -152,15 +148,8 @@ public abstract class ResourceSelectorScreen<T> extends AbstractThreePanelScreen
 
         if (Util.getMillis() >= update) {
             update = Long.MAX_VALUE;
-            pendingSearches.incrementAndGet();
             CompletableFuture.supplyAsync(() -> this.makeResourceWidgets(searchBox.getText().toLowerCase()), SEARCH_EXECUTOR)
-                    .whenComplete((result, ex) -> {
-                        if (ex != null) {
-                            FTBLibrary.LOGGER.error("Failed to build resource list", ex);
-                        }
-                    })
-                    .thenAcceptAsync(this::updateItemWidgets, Minecraft.getInstance())
-                    .whenComplete((result, ex) -> pendingSearches.decrementAndGet());
+                    .thenAcceptAsync(this::updateItemWidgets, Minecraft.getInstance());
         }
     }
 
@@ -172,8 +161,6 @@ public abstract class ResourceSelectorScreen<T> extends AbstractThreePanelScreen
                 theme.drawString(graphics, "x", getX() + 38, getY() + 28, Theme.SHADOW);
             }
         }
-
-        super.drawForeground(graphics, theme, x, y, w, h);
     }
 
     protected void setSelected(SelectableResource<T> stack) {
@@ -266,11 +253,6 @@ public abstract class ResourceSelectorScreen<T> extends AbstractThreePanelScreen
             super.draw(graphics, theme, x, y, w, h);
 
             GuiHelper.drawHollowRect(graphics, x - 1, y - 1, w + 2, h + 2, Color4I.rgb(0x101010), false);
-
-            if (pendingSearches.get() > 0 && getWidgets().isEmpty()) {
-                theme.drawString(graphics, Component.translatable("ftblibrary.gui.loading").withStyle(ChatFormatting.ITALIC),
-                        x + w / 2, y + h / 2, Theme.CENTERED | Theme.CENTERED_V);
-            }
         }
     }
 
@@ -320,7 +302,8 @@ public abstract class ResourceSelectorScreen<T> extends AbstractThreePanelScreen
             CompoundTag toEdit = Objects.requireNonNullElse(selectedStack.getComponentsTag(), new CompoundTag());
             if (button.isLeft()) {
                 EditableString config = new EditableString();
-                config.updateValue(NbtUtils.prettyPrint(toEdit, true));
+                // TODO: This is gone now.
+//                config.updateValue(NbtUtils.prettyPrint(toEdit, true));
                 getGui().pushModalPanel(makeMultilineEditPanel(config));
             } else if (button.isRight()) {
                 CompoundTag info = Util.make(new CompoundTag(), tag -> tag.putString("type", "item"));

@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
@@ -158,7 +159,7 @@ public class ScrollBar extends Widget {
     }
 
     public void setValue(double v) {
-        v = Mth.clamp(v, getMinValue(), getMaxValue());
+        v = ClampUtil.clamp(v, getMinValue(), getMaxValue());
 
         if (value != v) {
             value = v;

@@ -5,10 +5,10 @@ import dev.ftb.mods.ftblibrary.math.PixelBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.TiledBlitRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
@@ -19,12 +19,12 @@ public enum ImageIconRenderer implements IconRenderer<ImageIcon> {
 
     @Override
     public void render(ImageIcon icon, GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
-        AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(icon.texture);
+        TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(icon.texture);
 
         if (icon.tileSize <= 0D) {
             graphics.guiRenderState.addGuiElement(new BlitRenderState(
-                    RenderPipelines.GUI_TEXTURED,
-                    TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
+                    GuiPipeline.TEXTURED,
+                    TextureSetup.singleTexture(texture.textureView(), texture.sampler()),
                     new Matrix3x2f(graphics.pose()),
                     x, y, x + w, y + h,
                     icon.minU, icon.maxU, icon.minV, icon.maxV,
@@ -33,8 +33,8 @@ public enum ImageIconRenderer implements IconRenderer<ImageIcon> {
             ));
         } else {
             graphics.guiRenderState.addGuiElement(new TiledBlitRenderState(
-                    RenderPipelines.GUI_TEXTURED,
-                    TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
+                    GuiPipeline.TEXTURED,
+                    TextureSetup.singleTexture(texture.textureView(), texture.sampler()),
                     new Matrix3x2f(graphics.pose()),
                     (int) icon.tileSize, (int) icon.tileSize,
                     x, y, x + w, y + h,
@@ -72,10 +72,5 @@ public enum ImageIconRenderer implements IconRenderer<ImageIcon> {
         if (icon.maxV == icon.minV) return 1.0;
 
         return (icon.maxU - icon.minU) / (icon.maxV - icon.minV);
-    }
-
-    @Override
-    public boolean isAspectRatioKnown() {
-        return true;
     }
 }

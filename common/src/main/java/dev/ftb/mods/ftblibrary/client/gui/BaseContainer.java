@@ -24,7 +24,7 @@ public abstract class BaseContainer extends AbstractContainerMenu {
     public void addPlayerSlots(Inventory playerInventory, int posX, int posY, boolean ignoreCurrent) {
         for (var y = 0; y < 3; y++) {
             for (var x = 0; x < 9; x++) {
-                addSlot(new Slot(playerInventory, x + y * 9 + 9, posX + x * 18, posY + y * 18));
+                addSlot(new Slot(playerInventory, x + y * 9 + 9, posX + x * 18, posY + y * 18, Slot.Section.INVENTORY));
             }
         }
 
@@ -32,9 +32,9 @@ public abstract class BaseContainer extends AbstractContainerMenu {
 
         for (var x = 0; x < 9; x++) {
             if (x != i) {
-                addSlot(new Slot(playerInventory, x, posX + x * 18, posY + 58));
+                addSlot(new Slot(playerInventory, x, posX + x * 18, posY + 58, Slot.Section.HOTBAR));
             } else {
-                addSlot(new Slot(playerInventory, x, posX + x * 18, posY + 58) {
+                addSlot(new Slot(playerInventory, x, posX + x * 18, posY + 58, Slot.Section.HOTBAR) {
                     @Override
                     public boolean mayPickup(Player ep) {
                         return false;

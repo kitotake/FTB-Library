@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.sidebar;
 
+import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.api.sidebar.ButtonOverlayRender;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.config.FTBLibraryClientConfig;
@@ -97,7 +98,10 @@ public class SidebarGroupGuiButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = (int) graphics.mouseX();
+        int mouseY = (int) graphics.mouseY();
+        float partialTicks = (float) graphics.partialTicks();
         currentMouseX = mouseX;
         currentMouseY = mouseY;
         mouseOver = null;
@@ -252,7 +256,7 @@ public class SidebarGroupGuiButton extends AbstractButton {
 
     @Override
     public void onRelease(MouseButtonEvent mouseButtonEvent) {
-        if (lastMouseClickButton == 1) {
+        if (lastMouseClickButton == MouseButton.RIGHT.id) {
             return;
         }
         super.onRelease(mouseButtonEvent);
@@ -436,7 +440,7 @@ public class SidebarGroupGuiButton extends AbstractButton {
 
     @Override
     public void onPress(InputWithModifiers inputWithModifiers) {
-        if (lastMouseClickButton == 1) {
+        if (lastMouseClickButton == MouseButton.RIGHT.id) {
             isEditMode = !isEditMode;
             ensureGridAlignment();
             return;
@@ -493,7 +497,7 @@ public class SidebarGroupGuiButton extends AbstractButton {
         }
 
         lastMouseClickButton = mouseButtonInfo.button();
-        if (mouseButtonInfo.button() == 1) {
+        if (mouseButtonInfo.button() == MouseButton.RIGHT.id) {
             return inBounds;
         }
 

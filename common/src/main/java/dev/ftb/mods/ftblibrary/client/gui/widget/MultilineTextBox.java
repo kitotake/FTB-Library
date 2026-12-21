@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
+import net.minecraft.client.Minecraft;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
@@ -59,6 +61,7 @@ public class MultilineTextBox extends Widget implements IFocusableWidget {
 
     @Override
     public final void setFocused(boolean focused) {
+        Minecraft.getInstance().onTextInputFocusChange(this, focused);
         isFocused = focused;
         if (focused) {
             getGui().setFocusedWidget(this);
@@ -278,7 +281,7 @@ public class MultilineTextBox extends Widget implements IFocusableWidget {
 
         int x1 = Mth.floor(x);
         int y1 = Mth.floor(y / 9.0);
-        MultilineTextField.StringView stringView = textField.getLineView(Mth.clamp(y1, 0, textField.getLineCount() - 1));
+        MultilineTextField.StringView stringView = textField.getLineView(ClampUtil.clamp(y1, 0, textField.getLineCount() - 1));
 
         String lineSection = font.plainSubstrByWidth(textField.value().substring(stringView.beginIndex(), stringView.endIndex()), x1);
         int k = lineSection.length();
@@ -311,7 +314,7 @@ public class MultilineTextBox extends Widget implements IFocusableWidget {
             }
         }
 
-        d0 = Mth.clamp(d0, 0, Math.max(0, parent.getContentHeight() - parent.height));
+        d0 = ClampUtil.clamp(d0, 0, Math.max(0, parent.getContentHeight() - parent.height));
 
         parent.setScrollY(d0);
     }

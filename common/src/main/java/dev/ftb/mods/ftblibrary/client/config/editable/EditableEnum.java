@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.Tristate;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
@@ -116,8 +117,8 @@ public class EditableEnum<E> extends EditableVariantConfig<E> {
         @Override
         public boolean onInit() {
             setSize(
-                    Mth.clamp(maxWidth + 35, 176, getWindow().getGuiScaledWidth() * 3 / 4),
-                    Mth.clamp(nameMap.size() * 20 + 50, 166, getWindow().getGuiScaledHeight() * 4 / 5)
+                    ClampUtil.clamp(maxWidth + 35, 176, getWindow().getGuiScaledWidth() * 3 / 4),
+                    ClampUtil.clamp(nameMap.size() * 20 + 50, 166, getWindow().getGuiScaledHeight() * 4 / 5)
             );
             return super.onInit();
         }

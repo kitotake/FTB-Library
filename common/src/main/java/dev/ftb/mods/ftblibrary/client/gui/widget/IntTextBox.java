@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import net.minecraft.util.Mth;
 
 import java.util.function.Predicate;
@@ -20,12 +21,12 @@ public class IntTextBox extends TextBox {
     public int getIntValue() {
         String text = getText();
         if (text.isEmpty() || text.equals("-")) {
-            return Mth.clamp(0, min, max);
+            return ClampUtil.clamp(0, min, max);
         }
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException ignored) {
-            return Mth.clamp(0, min, max);
+            return ClampUtil.clamp(0, min, max);
         }
     }
 

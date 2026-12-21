@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.gui;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
@@ -8,7 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -20,7 +21,7 @@ public class SimpleToast implements Toast {
     private Visibility visibility = Visibility.SHOW;
 
     public static void info(Component title, Component subtitle) {
-        Minecraft.getInstance().getToastManager().addToast(
+        Minecraft.getInstance().gui.toastManager().addToast(
                 new SimpleToast() {
                     @Override
                     public Component getTitle() {
@@ -35,7 +36,7 @@ public class SimpleToast implements Toast {
     }
 
     public static void error(Component title, Component subtitle) {
-        Minecraft.getInstance().getToastManager().addToast(
+        Minecraft.getInstance().gui.toastManager().addToast(
                 new SimpleToast() {
                     @Override
                     public Component getTitle() {
@@ -68,7 +69,7 @@ public class SimpleToast implements Toast {
     public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long delta) {
         var mc = Minecraft.getInstance();
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, 160, 32);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, 0, 0, 160, 32);
 
         var list = mc.font.split(getSubtitle(), 125);
         var i = isImportant() ? 0x00FF88FF : 0x00FFFF00;
@@ -78,10 +79,10 @@ public class SimpleToast implements Toast {
             graphics.text(mc.font, list.getFirst(), 30, 18, -1);
         } else {
             if (delta < 1500L) {
-                var k = Mth.floor(Mth.clamp((float) (1500L - delta) / 300F, 0F, 1F) * 255F) << 24 | 67108864;
+                var k = Mth.floor(ClampUtil.clamp((float) (1500L - delta) / 300F, 0F, 1F) * 255F) << 24 | 67108864;
                 graphics.text(mc.font, getTitle(), 30, 11, i | k, true);
             } else {
-                var i1 = Mth.floor(Mth.clamp((float) (delta - 1500L) / 300F, 0F, 1F) * 252F) << 24 | 67108864;
+                var i1 = Mth.floor(ClampUtil.clamp((float) (delta - 1500L) / 300F, 0F, 1F) * 252F) << 24 | 67108864;
                 var l = 16 - list.size() * mc.font.lineHeight / 2;
 
                 for (var s : list) {

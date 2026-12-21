@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.util.Mth;
@@ -78,7 +79,7 @@ public class EditableDouble extends EditableNumber<Double> {
 
     @Override
     public Optional<Double> scrollValue(Double currentValue, boolean forward) {
-        double newVal = Mth.clamp(currentValue + (forward ? scrollIncrement : -scrollIncrement), min, max);
+        double newVal = ClampUtil.clamp(currentValue + (forward ? scrollIncrement : -scrollIncrement), min, max);
         return newVal != currentValue ? Optional.of(newVal) : Optional.empty();
     }
 }

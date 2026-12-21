@@ -7,7 +7,7 @@ import dev.ftb.mods.ftblibrary.icon.Color4I;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 public class LoadingScreen extends BaseScreen {
@@ -46,10 +46,10 @@ public class LoadingScreen extends BaseScreen {
             var h1 = 16;
 
             var col = Color4I.WHITE;
-            graphics.fill(RenderPipelines.GUI, x1, y1 + 1, x1 + 1, y1 + h1 - 1, col.rgba());
-            graphics.fill(RenderPipelines.GUI, x1 + w1 - 1, y1 + 1, x1 + w1, y1 + h1 - 1, col.rgba());
-            graphics.fill(RenderPipelines.GUI, x1 + 1, y1, x1 + w1 - 2, y1 + 1, col.rgba());
-            graphics.fill(RenderPipelines.GUI, x1 + 1, y1 + h1 - 1, x1 + w1 - 2, y1 + h1, col.rgba());
+            graphics.fill(GuiPipeline.DEFAULT, x1, y1 + 1, x1 + 1, y1 + h1 - 1, col.rgba());
+            graphics.fill(GuiPipeline.DEFAULT, x1 + w1 - 1, y1 + 1, x1 + w1, y1 + h1 - 1, col.rgba());
+            graphics.fill(GuiPipeline.DEFAULT, x1 + 1, y1, x1 + w1 - 2, y1 + 1, col.rgba());
+            graphics.fill(GuiPipeline.DEFAULT, x1 + 1, y1 + h1 - 1, x1 + w1 - 2, y1 + h1, col.rgba());
 
             x1 += 1;
             y1 += 1;
@@ -67,7 +67,7 @@ public class LoadingScreen extends BaseScreen {
 
                     if (index % (h1 * 2) < h1) {
                         col = Color4I.WHITE.withAlpha(200 - (index % h1) * 9);
-                        graphics.fill(RenderPipelines.GUI, x1 + ox, y1 + oy, x1 + ox + 1, y1 + oy + 1, col.rgba());
+                        graphics.fill(GuiPipeline.DEFAULT, x1 + ox, y1 + oy, x1 + ox + 1, y1 + oy + 1, col.rgba());
                     }
                 }
             }

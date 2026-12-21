@@ -4,7 +4,6 @@ import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -14,7 +13,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class ContextMenuItem implements Comparable<ContextMenuItem> {
-    public static final ContextMenuItem SEPARATOR = new ContextMenuItem(Component.empty(), Icon.empty(), _ -> {
+    public static final ContextMenuItem SEPARATOR = new ContextMenuItem(Component.empty(), Icon.empty(), b -> {
     }) {
         @Override
         public Widget createWidget(ContextMenu panel) {
@@ -24,13 +23,10 @@ public class ContextMenuItem implements Comparable<ContextMenuItem> {
 
     private final Component title;
     private final Icon<?> icon;
-    @Nullable
     private final Consumer<Button> callback;
 
     private boolean enabled = true;
     private Component yesNoText = Component.literal("");
-    private Icon<?> yesIcon = Icons.ACCEPT;
-    private Icon<?> noIcon = Icons.CANCEL;
     private boolean closeMenu = true;
 
     public ContextMenuItem(Component title, Icon<?> icon, @Nullable Consumer<Button> callback) {
@@ -47,18 +43,14 @@ public class ContextMenuItem implements Comparable<ContextMenuItem> {
         return new ContextMenuItem(title, icon, button -> {
             ContextMenu subMenu = new ContextMenu(button.getParent(), subItems);
             button.getGui().openContextMenu(subMenu);
-            // work out the position in absolute screen coordinates (flipping to the left, and sliding up, if it
-            // wouldn't fit), then convert to the coordinates the submenu uses, which are relative to its parent
-            int screenW = button.getWindow().getGuiScaledWidth();
-            int screenH = button.getWindow().getGuiScaledHeight();
-            int absX = button.getX() + button.width;
-            if (absX + subMenu.width > screenW) {
-                absX = button.getX() - subMenu.width;
+            int xPos = button.getPosX() + button.width;
+            int yPos = button.getPosY();
+            if (button.getX() + button.width + subMenu.width >= button.getWindow().getGuiScaledWidth()) {
+                xPos = button.getPosX() - subMenu.width;
             }
-            int absY = Math.clamp(button.getY(), 0, screenH - subMenu.height);
-            Panel parent = button.getParent();
-            int xPos = Math.max(0, absX) - parent.getX();
-            int yPos = absY - parent.getY();
+            if (button.getY() + subMenu.height >= button.getWindow().getGuiScaledHeight()) {
+                yPos -= subMenu.height - button.getWindow().getGuiScaledHeight();
+            }
             subMenu.setPos(xPos, yPos);
         }).setCloseMenu(false);
     }
@@ -95,23 +87,8 @@ public class ContextMenuItem implements Comparable<ContextMenuItem> {
         return yesNoText;
     }
 
-    public Icon<?> getYesIcon() {
-        return yesIcon;
-    }
-
-    public Icon<?> getNoIcon() {
-        return noIcon;
-    }
-
     public ContextMenuItem setYesNoText(Component s) {
         yesNoText = s;
-        return this;
-    }
-
-    public ContextMenuItem setYesNoText(Component yesNoText, Icon<?> yesIcon, Icon<?> noIcon) {
-        this.yesNoText = yesNoText;
-        this.yesIcon = yesIcon;
-        this.noIcon = noIcon;
         return this;
     }
 

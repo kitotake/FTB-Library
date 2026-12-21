@@ -12,8 +12,8 @@ import dev.ftb.mods.ftblibrary.icon.webp.WebPAnimation;
 import dev.ftb.mods.ftblibrary.icon.webp.WebPFrameData;
 import dev.ftb.mods.ftblibrary.icon.webp.WebPPlayer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
@@ -106,8 +106,8 @@ public class AnimatedImageWidget extends Widget {
             uploadedFrame = frame;
         }
         graphics.guiRenderState.addGuiElement(new BlitRenderState(
-                RenderPipelines.GUI_TEXTURED,
-                TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
+                GuiPipeline.TEXTURED,
+                TextureSetup.singleTexture(texture.textureView(), texture.sampler()),
                 new Matrix3x2f(graphics.pose()),
                 x, y, x + w, y + h,
                 icon.minU, icon.maxU, icon.minV, icon.maxV,

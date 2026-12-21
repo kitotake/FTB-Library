@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.icon;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -20,7 +21,7 @@ public class IconProperties {
 
     public int getInt(String key, int def, int min, int max) {
         if (map.containsKey(key)) {
-            return Mth.clamp(Integer.parseInt(map.get(key)), min, max);
+            return ClampUtil.clamp(Integer.parseInt(map.get(key)), min, max);
         }
 
         return def;
@@ -32,7 +33,7 @@ public class IconProperties {
 
     public double getDouble(String key, double def, double min, double max) {
         if (map.containsKey(key)) {
-            return Mth.clamp(Double.parseDouble(map.get(key)), min, max);
+            return ClampUtil.clamp(Double.parseDouble(map.get(key)), min, max);
         }
 
         return def;

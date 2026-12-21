@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.icon;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
@@ -77,7 +78,7 @@ public class MutableColor4I extends Color4I {
     }
 
     public Color4I addBrightness(int b) {
-        return set(Mth.clamp(red + b, 0, 255), Mth.clamp(green + b, 0, 255), Mth.clamp(blue + b, 0, 255), alpha);
+        return set(ClampUtil.clamp(red + b, 0, 255), ClampUtil.clamp(green + b, 0, 255), ClampUtil.clamp(blue + b, 0, 255), alpha);
     }
 
     private int toint(float f) {

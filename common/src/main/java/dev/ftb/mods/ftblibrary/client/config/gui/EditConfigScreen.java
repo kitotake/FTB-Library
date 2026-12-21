@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.config.gui;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
+import org.lwjgl.sdl.SDLScancode;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
@@ -13,9 +14,10 @@ import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -23,7 +25,6 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -122,8 +123,8 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
             cfgHeight.add(w.height + 2);
         });
 
-        setHeight(Mth.clamp(cfgHeight.intValue() + getTopPanelHeight() + BOTTOM_PANEL_H, 100, (int) (getWindow().getGuiScaledHeight() * .9f)));
-        setWidth(Mth.clamp(Math.max(16 + widestKey + widestValue, widestGroup.intValue()) + 50, 176, (int) (getWindow().getGuiScaledWidth() * .9f)));
+        setHeight(ClampUtil.clamp(cfgHeight.intValue() + getTopPanelHeight() + BOTTOM_PANEL_H, 100, (int) (getWindow().getGuiScaledHeight() * .9f)));
+        setWidth(ClampUtil.clamp(Math.max(16 + widestKey + widestValue, widestGroup.intValue()) + 50, 176, (int) (getWindow().getGuiScaledWidth() * .9f)));
 
         return true;
     }
@@ -166,8 +167,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
     @Override
     protected void doCancel() {
         if (changed) {
-            openConfirmationModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel)
-                    .withButtonIcons(Icons.BIN, Icons.UNDO);
+            openYesNo(Component.translatable("ftblibrary.unsaved_changes"), Component.empty(), this::reallyCancel);
         } else {
             reallyCancel();
         }
@@ -194,7 +194,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
             return true;
         } else if (event.is(InputConstants.KEY_ADD) || event.is(InputConstants.KEY_EQUALS)) {
             buttonExpandAll.onClicked(MouseButton.LEFT);
-        } else if (event.is(InputConstants.KEY_MINUS) || event.is(GLFW.GLFW_KEY_KP_SUBTRACT)) {
+        } else if (event.is(InputConstants.KEY_MINUS) || event.is(SDLScancode.SDL_SCANCODE_KP_MINUS)) { // TODO: .KEY_KP_SUBTRACT (used to be this, not sure)
             buttonCollapseAll.onClicked(MouseButton.LEFT);
         }
         return false;
@@ -236,7 +236,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
             }
 
             var infoKey = group.getPath() + ".info";
-            info = I18n.exists(infoKey) ? Component.translatable(infoKey) : null;
+            info = Language.getInstance().has(infoKey) ? Component.translatable(infoKey) : null;
             setCollapsed(collapsed);
         }
 

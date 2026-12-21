@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
@@ -18,7 +19,7 @@ public class DoubleValue extends NumberValue<Double> {
 
     @Override
     public void set(Double v) {
-        super.set(Mth.clamp(v, minValue == null ? Double.NEGATIVE_INFINITY : minValue, maxValue == null ? Double.POSITIVE_INFINITY : maxValue));
+        super.set(ClampUtil.clamp(v, minValue == null ? Double.NEGATIVE_INFINITY : minValue, maxValue == null ? Double.POSITIVE_INFINITY : maxValue));
     }
 
     @Override

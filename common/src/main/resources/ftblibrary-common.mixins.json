@@ -7,10 +7,7 @@
     "TextColorMixin"
   ],
   "client": [
-    "MultilineTextFieldAccess",
-    "SpriteSourceListAccess",
-    "TextureAtlasAccess",
-    "TextureAtlasMixin"
+    "MultilineTextFieldAccess"
   ],
   "injectors": {
     "defaultRequire": 1

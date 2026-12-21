@@ -1,11 +1,11 @@
 package dev.ftb.mods.ftblibrary.client.gui.input;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.sdl.SDLScancode;
 import dev.ftb.mods.ftblibrary.platform.client.PlatformClient;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 public record Key(KeyEvent event) {
     public boolean is(int k) {
@@ -27,11 +27,11 @@ public record Key(KeyEvent event) {
     }
 
     public boolean enter() {
-        return is(GLFW.GLFW_KEY_ENTER);
+        return is(SDLScancode.SDL_SCANCODE_KP_ENTER);
     }
 
     public boolean backspace() {
-        return is(GLFW.GLFW_KEY_BACKSPACE);
+        return is(SDLScancode.SDL_SCANCODE_BACKSPACE);
     }
 
     public boolean cut() {
@@ -51,7 +51,7 @@ public record Key(KeyEvent event) {
     }
 
     public boolean deselectAll() {
-        return is(GLFW.GLFW_KEY_D) && event.hasControlDown() && !event.hasShiftDown() && !event.hasAltDown();
+        return is(SDLScancode.SDL_SCANCODE_D) && event.hasControlDown() && !event.hasShiftDown() && !event.hasAltDown();
     }
 
     public KeyModifiers modifiers() {

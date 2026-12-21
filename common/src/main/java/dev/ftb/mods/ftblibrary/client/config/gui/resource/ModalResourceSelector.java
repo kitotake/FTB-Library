@@ -491,7 +491,7 @@ public abstract class ModalResourceSelector<T> extends ModalPanel {
                 CompoundTag toEdit = Objects.requireNonNullElse(selectedStack.getComponentsTag(), new CompoundTag());
                 if (button.isLeft()) {
                     EditableString config = new EditableString();
-                    config.updateValue(NbtUtils.prettyPrint(toEdit, true));
+                    config.updateValue(NbtUtils.toPrettyComponent(toEdit).getString());
                     getGui().pushModalPanel(makeMultilineEditPanel(config));
                 } /*else if (button.isRight()) {
                     CompoundTag info = Util.make(new CompoundTag(), tag -> tag.putString("type", "item"));

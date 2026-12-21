@@ -42,15 +42,10 @@ public class Config extends BaseValue<List<BaseValue<?>>> {
     }
 
     @Override
-    public void readUntrusted(ConfigSerializer serializer) {
-        set(serializer.getConfigSection(key, defaultValue, parent == null, true));
-    }
-
-    @Override
     @Nullable
     protected EditableConfigValue<?> fillClientConfig(EditableConfigGroup group) {
         List<BaseValue<?>> sorted = defaultValue.stream()
-                .filter(v -> !v.excluded && !v.fileOnly)
+                .filter(v -> !v.excluded)
                 .sorted(Comparator.comparingInt(o -> o.displayOrder))
                 .toList();
 

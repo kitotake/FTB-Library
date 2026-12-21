@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.icon;
 
+import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonPrimitive;
@@ -483,7 +484,7 @@ public class Color4I extends Icon<Color4I> {
     }
 
     public Color4I lerp(Color4I col, float m) {
-        m = Mth.clamp(m, 0F, 1F);
+        m = ClampUtil.clamp(m, 0F, 1F);
         var r = MathUtils.lerp(redf(), col.redf(), m);
         var g = MathUtils.lerp(greenf(), col.greenf(), m);
         var b = MathUtils.lerp(bluef(), col.bluef(), m);
@@ -494,7 +495,7 @@ public class Color4I extends Icon<Color4I> {
     public Color4I addBrightness(float percent) {
         var hsb = new float[3];
         RGBtoHSB(redi(), greeni(), bluei(), hsb);
-        return rgb(HSBtoRGB(hsb[0], hsb[1], Mth.clamp(hsb[2] + percent, 0F, 1F))).withAlpha(alphai());
+        return rgb(HSBtoRGB(hsb[0], hsb[1], ClampUtil.clamp(hsb[2] + percent, 0F, 1F))).withAlpha(alphai());
     }
 
     public Style toStyle() {

@@ -13,7 +13,6 @@ accessible field net/minecraft/client/Minecraft clientTickCount J
 mutable field net/minecraft/network/chat/TextColor NAMED_COLORS Ljava/util/Map;
 accessible field net/minecraft/network/chat/TextColor NAMED_COLORS Ljava/util/Map;
 
-extendable class net/minecraft/client/StringSplitter$WidthLimitedCharSink
 
 mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
 mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
