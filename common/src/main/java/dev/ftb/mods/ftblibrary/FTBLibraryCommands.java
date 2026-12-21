@@ -34,6 +34,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Nameable;
@@ -50,7 +51,7 @@ public class FTBLibraryCommands {
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext ignoredCtx, Commands.CommandSelection ignoredType) {
         var command = literal(FTBLibrary.MOD_ID)
                 .then(literal("gamemode")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context -> {
                             if (!context.getSource().getPlayerOrException().isCreative()) {
                                 context.getSource().getPlayerOrException().setGameMode(GameType.CREATIVE);
@@ -62,7 +63,7 @@ public class FTBLibraryCommands {
                         })
                 )
                 .then(literal("rain")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context -> {
                             ServerLevel level = context.getSource().getLevel();
                             level.setRainLevel(level.isRaining() ? 0F : 1F);
@@ -70,7 +71,7 @@ public class FTBLibraryCommands {
                         })
                 )
                 .then(literal("nbtedit")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .then(literal("block")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(context -> editNBT(context, (info, tag) -> editBlockNBT(context, info, tag)))
@@ -91,7 +92,7 @@ public class FTBLibraryCommands {
                         )
                 )
                 .then(literal("clientconfig")
-                        .requires(CommandSourceStack::isPlayer)
+                        
                         .executes(context -> {
                             Server2PlayNetworking.send(context.getSource().getPlayerOrException(), new EditConfigPacket(FTBLibraryClientConfig.KEY));
                             return Command.SINGLE_SUCCESS;
@@ -112,7 +113,7 @@ public class FTBLibraryCommands {
                     })
             );
             command.then(literal("serverconfig")
-                    .requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                    .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                     .executes(context -> {
                         Server2PlayNetworking.send(context.getSource().getPlayerOrException(), new EditConfigPacket(FTBLibraryServerConfig.KEY));
                         return Command.SINGLE_SUCCESS;
