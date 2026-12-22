@@ -5,6 +5,7 @@ import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.client.gui.screens.ConfirmationModal;
 import dev.ftb.mods.ftblibrary.client.gui.screens.LoadingScreen;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.theme.ThemeManager;
@@ -65,10 +66,6 @@ public abstract class BaseScreen extends Panel {
     @Override
     public final BaseScreen getGui() {
         return this;
-    }
-
-    @Override
-    public void alignWidgets() {
     }
 
     public final void initGui() {
@@ -199,6 +196,10 @@ public abstract class BaseScreen extends Panel {
         }
     }
 
+    public Optional<ModalPanel> getTopModalPanel() {
+        return modalPanels.isEmpty() ? Optional.empty() : Optional.of(modalPanels.peekFirst());
+    }
+
     public boolean anyModalPanelOpen() {
         return !modalPanels.isEmpty();
     }
@@ -278,6 +279,9 @@ public abstract class BaseScreen extends Panel {
             refreshWidgets = false;
         }
 
+        // a screen that fits its content may have a new size, which changes where it is centred
+        validateLayout();
+
         posX = getX();
         posY = getY();
 
@@ -293,34 +297,6 @@ public abstract class BaseScreen extends Panel {
             widgets.forEach(w -> w.updateMouseOver(mouseX, mouseY));
 
         });
-    }
-
-    @Override
-    public final void draw(GuiGraphicsExtractor graphics, Theme theme, int x, int y, int w, int h) {
-        super.draw(graphics, theme, x, y, w, h);
-
-        if (!modalPanels.isEmpty()) {
-            // allow modal panels to draw outside scissor area if needed
-            boolean r = getOnlyRenderWidgetsInside();
-            boolean i = getOnlyInteractWithWidgetsInside();
-            setOnlyRenderWidgetsInside(false);
-            setOnlyInteractWithWidgetsInside(false);
-
-            graphics.pose().pushMatrix();
-            Iterator<ModalPanel> iter = modalPanels.descendingIterator(); // stack is drawn from bottom to top
-            while (iter.hasNext()) {
-                ModalPanel p = iter.next();
-                if (!iter.hasNext()) {
-                    // dim the rest of the gui so the top modal panel is effectively highlighted
-                    IconHelper.renderIcon(Color4I.rgba(0xA0202020), graphics, 0, 0, getWindow().getGuiScaledWidth(), getWindow().getGuiScaledHeight());
-                }
-                p.draw(graphics, theme, p.getX(), p.getY(), p.getWidth(), p.getHeight());
-            }
-            graphics.pose().popMatrix();
-
-            setOnlyRenderWidgetsInside(r);
-            setOnlyInteractWithWidgetsInside(i);
-        }
     }
 
     public Optional<ModalPanel> getContextMenu() {
@@ -388,6 +364,31 @@ public abstract class BaseScreen extends Panel {
     public void drawForeground(GuiGraphicsExtractor graphics, Theme theme, int x, int y, int w, int h) {
     }
 
+    public final void drawModalPanels(GuiGraphicsExtractor graphics, Theme theme) {
+        if (!modalPanels.isEmpty()) {
+            // allow modal panels to draw outside scissor area if needed
+            boolean r = getOnlyRenderWidgetsInside();
+            boolean i = getOnlyInteractWithWidgetsInside();
+            setOnlyRenderWidgetsInside(false);
+            setOnlyInteractWithWidgetsInside(false);
+
+            graphics.pose().pushMatrix();
+            Iterator<ModalPanel> iter = modalPanels.descendingIterator(); // stack is drawn from bottom to top
+            while (iter.hasNext()) {
+                ModalPanel p = iter.next();
+                if (!iter.hasNext()) {
+                    // dim the rest of the gui so the top modal panel is effectively highlighted
+                    IconHelper.renderIcon(Color4I.rgba(0xA0202020), graphics, 0, 0, getWindow().getGuiScaledWidth(), getWindow().getGuiScaledHeight());
+                }
+                p.draw(graphics, theme, p.getX(), p.getY(), p.getWidth(), p.getHeight());
+            }
+            graphics.pose().popMatrix();
+
+            setOnlyRenderWidgetsInside(r);
+            setOnlyInteractWithWidgetsInside(i);
+        }
+    }
+
     private Panel getDoubleClickTarget() {
         return modalPanels.isEmpty() ? this : modalPanels.peekFirst();
     }
@@ -415,8 +416,10 @@ public abstract class BaseScreen extends Panel {
         } else if (modalPanels.peekFirst().isMouseOver()) {
             return modalPanels.peekFirst().mousePressed(button);
         } else {
-            // clicking outside any panel dismisses the top one
-            popModalPanel();
+            if (modalPanels.peek().clickingOutsideDismisses()) {
+                // clicking outside any panel dismisses the top one
+                popModalPanel();
+            }
             return false;
         }
     }
@@ -424,6 +427,9 @@ public abstract class BaseScreen extends Panel {
     @Override
     public boolean keyPressed(Key event) {
         if (focusedWidget != null && focusedWidget.keyPressed(event)) {
+            return true;
+        } else if (InputConstants.isKeyDown(SDLScancode.SDL_SCANCODE_F3) && event.is(SDLScancode.SDL_SCANCODE_B)) {
+            Theme.renderDebugBoxes = !Theme.renderDebugBoxes;
             return true;
         } else if (!modalPanels.isEmpty()) {
             if (event.esc()) {
@@ -433,9 +439,6 @@ public abstract class BaseScreen extends Panel {
             //noinspection DataFlowIssue
             return modalPanels.peekFirst().keyPressed(event);  // we already checked it's not empty
         } else if (super.keyPressed(event)) {
-            return true;
-        } else if (InputConstants.isKeyDown(SDLScancode.SDL_SCANCODE_F3) && event.is(SDLScancode.SDL_SCANCODE_B)) {
-            Theme.renderDebugBoxes = !Theme.renderDebugBoxes;
             return true;
         }
 
@@ -559,6 +562,28 @@ public abstract class BaseScreen extends Panel {
                 callback.run();
             }
         });
+    }
+
+    public final ConfirmationModal openConfirmationModal(Component title, BooleanConsumer callback) {
+        return openConfirmationModal(List.of(title), callback);
+    }
+
+    public final ConfirmationModal openConfirmationModal(Component title, Runnable callback) {
+        return openConfirmationModal(List.of(title), callback);
+    }
+
+    public final ConfirmationModal openConfirmationModal(List<Component> title, BooleanConsumer callback) {
+        ConfirmationModal modal = new ConfirmationModal(this, title, callback);
+        pushModalPanel(modal);
+        return modal;
+    }
+
+    public final ConfirmationModal openConfirmationModal(List<Component> title, Runnable callback) {
+        ConfirmationModal modal = new ConfirmationModal(this, title, accepted -> {
+            if (accepted) callback.run();
+        });
+        pushModalPanel(modal);
+        return modal;
     }
 
     public void setFocusedWidget(Widget widget) {

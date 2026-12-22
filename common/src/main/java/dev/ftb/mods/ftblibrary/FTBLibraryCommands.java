@@ -9,6 +9,7 @@ import dev.ftb.mods.ftblibrary.config.FTBLibraryClientConfig;
 import dev.ftb.mods.ftblibrary.config.FTBLibraryServerConfig;
 import dev.ftb.mods.ftblibrary.nbtedit.NBTEditResponseHandlers;
 import dev.ftb.mods.ftblibrary.net.EditConfigPacket;
+import dev.ftb.mods.ftblibrary.net.OpenTestLayoutScreenPacket;
 import dev.ftb.mods.ftblibrary.net.OpenTestScreenPacket;
 import dev.ftb.mods.ftblibrary.platform.Mod;
 import dev.ftb.mods.ftblibrary.platform.Platform;
@@ -17,6 +18,7 @@ import dev.ftb.mods.ftblibrary.util.ModUtils;
 import dev.ftb.mods.ftblibrary.util.RegistryHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -33,7 +35,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Player;
@@ -46,10 +47,12 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import static net.minecraft.commands.Commands.literal;
 
 public class FTBLibraryCommands {
+    // Since 26.4, requires() only accepts vanilla permission checks (lambdas are rejected when the command tree is
+    // built). Non-players are still refused by getPlayerOrException() in each executes().
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext ignoredCtx, Commands.CommandSelection ignoredType) {
         var command = literal(FTBLibrary.MOD_ID)
                 .then(literal("gamemode")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             if (!context.getSource().getPlayerOrException().isCreative()) {
                                 context.getSource().getPlayerOrException().setGameMode(GameType.CREATIVE);
@@ -61,7 +64,7 @@ public class FTBLibraryCommands {
                         })
                 )
                 .then(literal("rain")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             ServerLevel level = context.getSource().getLevel();
                             level.setRainLevel(level.isRaining() ? 0F : 1F);
@@ -69,7 +72,7 @@ public class FTBLibraryCommands {
                         })
                 )
                 .then(literal("nbtedit")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(literal("block")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(context -> editNBT(context, (info, tag) -> editBlockNBT(context, info, tag)))
@@ -90,7 +93,6 @@ public class FTBLibraryCommands {
                         )
                 )
                 .then(literal("clientconfig")
-                        .requires(CommandSourceStack::isPlayer)
                         .executes(context -> {
                             Server2PlayNetworking.send(context.getSource().getPlayerOrException(), new EditConfigPacket(FTBLibraryClientConfig.KEY));
                             return Command.SINGLE_SUCCESS;
@@ -104,8 +106,14 @@ public class FTBLibraryCommands {
                         return Command.SINGLE_SUCCESS;
                     })
             );
+            command.then(literal("test_layout_screen")
+                    .executes(context -> {
+                        Server2PlayNetworking.send(context.getSource().getPlayerOrException(), OpenTestLayoutScreenPacket.INSTANCE);
+                        return Command.SINGLE_SUCCESS;
+                    })
+            );
             command.then(literal("serverconfig")
-                    .requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                    .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                     .executes(context -> {
                         Server2PlayNetworking.send(context.getSource().getPlayerOrException(), new EditConfigPacket(FTBLibraryServerConfig.KEY));
                         return Command.SINGLE_SUCCESS;

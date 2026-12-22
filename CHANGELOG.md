@@ -4,12 +4,84 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [26.1.2.13]
+
+### Added
+* Huge improvements to the GUI widget layout engine
+  * Added multiple new implementations of `WidgetLayout`: horizontal, vertical, flow, grid, stack
+  * New horizontal layouts are far more powerful than the legacy `HORIZONTAL` and `VERTICAL` layouts
+  * Added per-widget layout hints to set things like flex resizing, widget margins, size constraints...
+  * Supports both top-down and bottom-up layout sizing
+  * Fully backwards compatible for existing mods (FTB Quests, FTB Chunks etc.)
+  * New `/ftblibrary test_layout_screen` (only available in dev environment) demo's the new layouts
+
+### Changed
+* F3+B (toggle widget debug display) now also works with a modal panel is open
+  * Widget tooltips in debug mode now show debug color, as well as parent-relative position for the widget
+* Added new `ConfirmationModal`, a modal panel alternative to the vanilla `ConfirmScreen`
+  * Added some new methods in `BaseScreen` to conveniently open a confirmation modal
+* Some modal panels (those which require data entry) no longer dismiss when clicked outside
+  * Those panels now require you to either press Escape or click their Close button to dismiss
+
+### Fixed
+* Fixed `PartIcon` (nine-sliced drawing) not displaying correctly if a tint is applied
+  * Also fixed issues with sync'ing `PartIcon`'s over the network
+* Fixed widget mouse-over highlights still showing for widgets not in a modal panel, when a modal panel is showing
+* Fixed trying to type the same text over a `TextBox` selection not doing anything
+  * E.g. if the selection contained "1", you couldn't type "10" to replace it without clearing the selection first
+* Some performance improvements in texture scanning (used by the image selector screen)
+  * Should reduce the time taken for the client's first scan (which can be quite log in large modpacks)
+
+## [26.1.2.12]
+
+### Added
+* Support for webp image format, including animated .webp files
+  * Added a `WebPIcon` class for static webp image display
+  * Added a `AnimatedImageWidget` class to allow animated webp files to be embedded in GUIs
+* Added `IconRenderer#isAspectRatioResolved` method to handle icons which are async-loaded (e.g. the new `WebPIcon`)
+* Deprecated `URLImageIcon` since the base `ImageIcon` can do everything that class did
+* Added "resize" and "pause" icons
+* Added `BaseValue#fromFileOnly` method
+  * Can be applied to config values which may not be edited via GUI on client
+  * Such values can only be read from the config file
+  * Although client config sync'ing requires player permission lvl 4, this is an extra defensive layer
+
+### Changed
+* `CurrencyProvider` abstraction layer now uses longs instead of ints
+  * This is an API break! FTB XMod Compat 26.1.2.6 or later is needed to work with this
+* Reworked image discovery to be properly texture-atlas-aware
+  * The benefit here is that all textures atlases are properly scanned, and useful information like image aspect ratios are available
+  * This will be of particular use to FTB Quests
+
+### Fixed
+* Adjusted modal panel drawing in `BaseScreen` so it's again safe to override `drawForeground` without need to call `super()`
+
+## [26.1.2.11]
+
+### Changed
+* Ported some widget fixes & improvements from 1.21.1
+
+### Fixed
+* Fixed a bug introduced in 26.1.2.10 (as part of an FPS fix for FTB Quests) causing FTB Chunks maps to not render
+
+## [26.1.2.10]
+
+### Added
+* Added a `AbstractButtonListScreen#ExtendedSearch` interface
+  * Allows implementors to add custom search behavior for widgets in the list, in addition to standard widget title search
+
+### Fixed
+* Fixed a bug causing widgets outside of visible areas in scrollable panels to be unnecessarily drawn, causing potentially serious FPS issues
+
 ## [26.1.2.9]
 
 ### Changed
 * `SyncConfigToServerPacket` now requires player permission level of 4 instead of 2
   * Tighter restriction is appropriate since editing server configs of mods is a server admin task, not game master
+* The item selector GUI in JEI mode now ignores items in the `c:hidden_from_recipe_viewers` item tag
 
+### Fixed
+* Fixed a regression in entity face icon loader causing some non-vanilla entity faces to not work
 
 ## [26.1.2.8]
 

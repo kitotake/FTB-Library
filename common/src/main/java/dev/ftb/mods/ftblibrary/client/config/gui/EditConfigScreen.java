@@ -167,7 +167,8 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
     @Override
     protected void doCancel() {
         if (changed) {
-            openYesNo(Component.translatable("ftblibrary.unsaved_changes"), Component.empty(), this::reallyCancel);
+            openConfirmationModal(Component.translatable("ftblibrary.unsaved_changes"), this::reallyCancel)
+                    .withButtonIcons(Icons.BIN, Icons.UNDO);
         } else {
             reallyCancel();
         }
@@ -295,7 +296,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
 
             int maxLen = width - (scrollBar.shouldDraw() ? scrollBar.width : 0) - widestKey;
             if (theme.getStringWidth(valueText) > maxLen) {
-                valueText = Component.literal(theme.trimStringToWidth(valueText, maxLen).getString().trim() + "...");
+                valueText = Component.literal(theme.trimStringToWidth(valueText, maxLen).getString(Integer.MAX_VALUE).trim() + "...");
             }
 
             var textCol = configValue.getColor(theme).mutable();

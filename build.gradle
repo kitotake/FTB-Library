@@ -60,6 +60,11 @@ subprojects {
         commonMavenRepos(repositories)
 
         maven {
+            url = 'https://maven.blamejared.com'
+            content { includeGroup 'mezz.jei' }
+        }
+
+        maven {
             url "https://maven.fabricmc.net/"
             content {
                 includeGroup "net.fabricmc"
@@ -133,6 +138,7 @@ publishMods {
         projectId = curseforge_id_fabric
         requires('fabric-api')
         optional('jei')
+        optional('keybindfix-plus-renewed')
     }
 
     curseforge("curseforgeNeoForge") {

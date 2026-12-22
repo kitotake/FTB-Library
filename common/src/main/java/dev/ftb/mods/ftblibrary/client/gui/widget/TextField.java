@@ -2,6 +2,7 @@ package dev.ftb.mods.ftblibrary.client.gui.widget;
 
 import dev.ftb.mods.ftblibrary.util.ClampUtil;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
+import dev.ftb.mods.ftblibrary.client.gui.layout.LayoutHints;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
@@ -16,13 +17,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.function.Consumer;
-
 
 public class TextField extends Widget {
     public int textFlags = 0;
@@ -35,6 +34,8 @@ public class TextField extends Widget {
     private FormattedCharSequence[] formattedText = new FormattedCharSequence[0];
     private Component rawText = Component.empty();
     private boolean tooltip = false;
+    private boolean wrapToWidth = false;
+    private boolean sizing = false;
 
     public TextField(Panel panel) {
         super(panel);
@@ -80,10 +81,25 @@ public class TextField extends Widget {
         return this;
     }
 
-    public TextField setText(Component txt) {
-        var theme = getGui().getTheme();
+    /**
+     * Let a layout decide how wide the text is: whenever the width is set from outside, for example by a layout that
+     * stretches the field ({@link LayoutHints#resize()}), the text wraps
+     * again to that width and the height follows, so a panel that fits its content gets taller or shorter with it.
+     * Text set afterwards wraps to the current width too, once it has one. Without this the text wraps to
+     * {@link #setMaxWidth(int)} and sizes the field itself, as before.
+     */
+    public TextField setWrapToWidth() {
+        wrapToWidth = true;
+        return this;
+    }
 
+    public TextField setText(Component txt) {
         rawText = txt;
+        if (wrapToWidth && width > 0) {
+            return rewrap();
+        }
+
+        var theme = getGui().getTheme();
         formattedText = theme.getFont().split(Component.literal("").append(txt), maxWidth).toArray(new FormattedCharSequence[0]);
 
         return resize(theme);
@@ -94,6 +110,10 @@ public class TextField extends Widget {
     }
 
     public TextField reflow() {
+        if (wrapToWidth && width > 0) {
+            return rewrap();
+        }
+
         var theme = getGui().getTheme();
 
         formattedText = theme.getFont().split(rawText, (int) (maxWidth / scale)).toArray(new FormattedCharSequence[0]);
@@ -102,15 +122,48 @@ public class TextField extends Widget {
     }
 
     public TextField resize(Theme theme) {
-        setWidth(0);
+        sizing = true;
+        try {
+            setWidth(0);
 
-        for (var s : getDisplayedText()) {
-            setWidth(Math.max(width, (int) ((float) theme.getStringWidth(s) * scale)));
+            for (var s : getDisplayedText()) {
+                setWidth(Math.max(width, (int) ((float) theme.getStringWidth(s) * scale)));
+            }
+
+            setWidth(ClampUtil.clamp(width, minWidth, maxWidth));
+        } finally {
+            sizing = false;
         }
-
-        setWidth(ClampUtil.clamp(width, minWidth, maxWidth));
-        setHeight((int) ((float) (Math.max(1, formattedText.length) * textSpacing - (textSpacing - theme.getFontHeight() + 1)) * scale));
+        setHeight(heightOfLines(theme.getFontHeight()));
         return this;
+    }
+
+    private int heightOfLines(int fontHeight) {
+        return (int) ((float) (Math.max(1, formattedText.length) * textSpacing - (textSpacing - fontHeight + 1)) * scale);
+    }
+
+    /** Wrap the text to the current width, keeping the width and changing the height. */
+    private TextField rewrap() {
+        formattedText = wrap(rawText, (int) (width / scale));
+        setHeight(heightOfLines(fontHeight()));
+        return this;
+    }
+
+    protected FormattedCharSequence[] wrap(Component text, int width) {
+        return getGui().getTheme().getFont().split(Component.literal("").append(text), width).toArray(new FormattedCharSequence[0]);
+    }
+
+    @Override
+    public void setWidth(int v) {
+        boolean changed = v != width;
+        super.setWidth(v);
+        if (wrapToWidth && !sizing && changed && width > 0) {
+            rewrap();
+        }
+    }
+
+    int fontHeight() {
+        return getGui().getTheme().getFontHeight();
     }
 
     @Override

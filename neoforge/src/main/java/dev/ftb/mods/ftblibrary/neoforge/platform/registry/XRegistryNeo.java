@@ -42,7 +42,7 @@ public class XRegistryNeo<T> implements XRegistry<T> {
             @SuppressWarnings("unchecked")
             @Override
             public ResourceKey<I> resourceKey() {
-                return (ResourceKey<I>) entry.getKey();
+                return (ResourceKey<I>) entry.key();
             }
 
             @Override
